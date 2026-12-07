@@ -1,5 +1,62 @@
-// Параметры варианта
-K = 3.0;   
-T = 1.0;  
-T1 = 1.2;  
-T2 = 1.5; 
+
+
+const K = 3, T = 1, T1 = 1.2, T2 = 1.5;
+const dt = 0.001, tmax = 45, N = 45000;
+
+var tc, y1, y4, y5, v5, y6, v6, y7, v7, y8, v8: double;
+var a5, a6, a7, a8, max6, t6max: double;
+var h4m1, h4c, h4p1, w4n, h7c, h8c, h4a, w4a, h7a, h8a, h5n: double;
+var i, fid, fid2: integer;
+
+initialization
+  y1 = 0; y4 = 0;
+  y5 = 0; v5 = 0; y6 = 0; v6 = 0; y7 = 0; v7 = 0; y8 = 0; v8 = 0;
+  max6 = 0; t6max = 0;
+
+  fid = createfile("LR1_results.csv", -1);
+  writetext(fid, "t;h1;h4;h5ap;h6;h7;h8", chr(13), chr(10));
+
+  for (i = 1, N) begin
+    tc = i*dt;
+    y1 = y1 + dt*K;                     
+    y4 = y4 + dt*(K - y4)/T;             
+    a5 = (K - y5 - 4.5*v5)/(T2*T2);      
+    v5 = v5 + dt*a5;  y5 = y5 + dt*v5;
+    a6 = (K - y6 - T1*v6)/(T2*T2);       
+    v6 = v6 + dt*a6;  y6 = y6 + dt*v6;
+    a7 = (K - y7);                       
+    v7 = v7 + dt*a7;  y7 = y7 + dt*v7;
+    a8 = (K - v8)/T;                     
+    v8 = v8 + dt*a8;  y8 = y8 + dt*v8;
+
+    writetext(fid, tc, ";", y1, ";", y4, ";", y5, ";", y6, ";", y7, ";", y8, chr(13), chr(10));
+
+    if i = 999  then h4m1 = y4;
+    if i = 1000 then h4c  = y4;
+    if i = 1001 then h4p1 = y4;
+    if i = 2000 then h7c  = y7;
+    if i = 5000 then h8c  = y8;
+    if y6 > max6 then begin max6 = y6; t6max = tc; end;
+  end;
+
+  w4n = (h4p1 - h4m1)/(2*dt);
+  h4a = K*(1 - exp(-1));
+  w4a = K*exp(-1);
+  h7a = K*(1 - cos(2));
+  h8a = K*(5 - 1 + exp(-5));
+  h5n = y5;
+
+  fid2 = createfile("LR1_check.csv", -1);
+  writetext(fid2, "value;analytic;numeric;deviation", chr(13), chr(10));
+  writetext(fid2, "h4(1);", h4a, ";", h4c, ";", abs(h4a - h4c), chr(13), chr(10));
+  writetext(fid2, "w4(1);", w4a, ";", w4n, ";", abs(w4a - w4n), chr(13), chr(10));
+  writetext(fid2, "h4(inf);", K, ";", y4, ";", abs(K - y4), chr(13), chr(10));
+  writetext(fid2, "max_h6;", K*(1 + 0.254), ";", max6, ";", abs(K*(1 + 0.254) - max6), chr(13), chr(10));
+  writetext(fid2, "t6max;", 5.14, ";", t6max, ";", abs(5.14 - t6max), chr(13), chr(10));
+  writetext(fid2, "h7(2);", h7a, ";", h7c, ";", abs(h7a - h7c), chr(13), chr(10));
+  writetext(fid2, "h8(5);", h8a, ";", h8c, ";", abs(h8a - h8c), chr(13), chr(10));
+  writetext(fid2, "h5ap(inf);", K, ";", h5n, ";", abs(K - h5n), chr(13), chr(10));
+  freeobject(fid); freeobject(fid2);
+
+  seterrorstr("LR1: расчёт завершён, файлы LR1_results.csv и LR1_check.csv записаны.", 0);
+end;
