@@ -8,3 +8,4 @@ W4 = 4;
 
 W_final = (W1 * W2 + W3) / (1 + W1 + W2 - W3);
 simplify(W_final)
+
