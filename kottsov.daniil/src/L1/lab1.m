@@ -280,3 +280,4 @@ ylabel('w_T(t)');
 hold off;
 
 exportgraphics(fig8, 'зависимость_t1_пер.png');
+
